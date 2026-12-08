@@ -1,0 +1,46 @@
+name: Build UnityHook
+
+# 上传到 GitHub 仓库的 .github/workflows/build.yml
+# 不需要开发者账户，GitHub 免费提供 macOS 云主机和 Xcode 命令行工具
+
+on:
+  workflow_dispatch:      # 允许手动点按钮触发
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-14     # GitHub 免费 macOS runner，自带 Xcode
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcode-select -p
+          xcrun --sdk iphoneos --show-sdk-path
+          clang --version | head -1
+
+      - name: Build UnityHook.dylib
+        run: |
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          clang -dynamiclib \
+            -arch arm64 \
+            -isysroot "$SDK" \
+            -miphoneos-version-min=13.0 \
+            -fPIC -O2 \
+            -framework Foundation \
+            -o UnityHook.dylib \
+            UnityHook.m
+
+      - name: Ad-hoc sign
+        run: |
+          codesign -s - --force UnityHook.dylib
+          codesign -dv UnityHook.dylib
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UnityHook
+          path: UnityHook.dylib
+          if-no-files-found: error
