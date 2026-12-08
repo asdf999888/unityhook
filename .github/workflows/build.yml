@@ -10,7 +10,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14     # GitHub 免费 macOS runner，自带 Xcode
+    # macos-13 是 Intel runner，公开仓库免费；交叉编译 arm64 无需 arm64 主机
+    # 若仍报 runner 不支持，改为 macos-latest
+    runs-on: macos-13
     steps:
       - name: Checkout
         uses: actions/checkout@v4
